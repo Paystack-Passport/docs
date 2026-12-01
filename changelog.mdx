@@ -22,6 +22,19 @@ or failure codes. Breaking changes are called out explicitly.
   currencies the quote returns `invalid_input`. See [Split payments](/guides/split-payments).
 </Update>
 
+<Update label="2026-12-01" tags={["New feature"]}>
+  ## Fee wallet
+
+  Choose a fee wallet: the USDC wallet GlobalStack fees fall back to when the account where an event
+  happens can't cover its fee. Read it with [`GET /v1/fee-wallet`](/api-reference/fees/get-your-fee-wallet)
+  and set it, or clear it with `{ "wallet_id": null }`, with
+  [`PUT /v1/fee-wallet`](/api-reference/fees/set-your-fee-wallet) (Admin role).
+
+  The wallet must hold USDC, be custodial, and belong to your default customer, the customer that
+  holds your own funds. A wallet of any other customer is refused with `invalid_input`, so your fees
+  are never taken from money you hold for your customers.
+</Update>
+
 <Update label="2026-12-01" tags={["New field", "Webhook"]}>
   ## GlobalStack fees on deposits
 

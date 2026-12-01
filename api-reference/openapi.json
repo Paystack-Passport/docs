@@ -2289,6 +2289,39 @@
           "memberships"
         ]
       },
+      "FeeWalletResponse": {
+        "properties": {
+          "wallet_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The USDC wallet GlobalStack fees fall back to when the event's own account can't cover them. Null when none is set.",
+            "example": "wal_01JE3A4B5C6D7E8F9G0H1J2K3M"
+          },
+          "set_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the current setting was made. Null when the fee wallet was never set.",
+            "example": "2026-12-01T10:00:00.000Z"
+          }
+        },
+        "type": "object"
+      },
+      "SetFeeWalletBody": {
+        "properties": {
+          "wallet_id": {
+            "pattern": "^wal_[0-9A-Za-z]+$",
+            "type": "string",
+            "not": {
+              "type": "null"
+            },
+            "nullable": true,
+            "description": "A USDC custodial wallet of your default customer, or null to clear the fee wallet.",
+            "example": "wal_01JE3A4B5C6D7E8F9G0H1J2K3M"
+          }
+        },
+        "type": "object"
+      },
       "CreateDepositAddressDto": {
         "properties": {
           "network": {
@@ -11506,6 +11539,230 @@
         "description": "Returns the authenticated caller's identity, current active membership, all active memberships across integrations, and effective role. The `user` block represents the consumer principal the request acts as — populated for both JWT and API key auth via the bound membership. It is `null` for internal-owned keys (no consumer membership)."
       }
     },
+    "/v1/fee-wallet": {
+      "get": {
+        "operationId": "FeeWalletController.get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Fee wallet fetched successfully"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/FeeWalletResponse"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/ApiResponseMetaSchema"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Fee wallet fetched successfully"
+          },
+          "401": {
+            "description": "Unauthorized — invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authentication_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get your fee wallet",
+        "tags": [
+          "Fees"
+        ],
+        "description": "Your fee wallet: the USDC wallet GlobalStack fees fall back to when the account where an event happens can't cover\nits fee. `wallet_id` is `null` when none is set.\n"
+      },
+      "put": {
+        "operationId": "FeeWalletController.set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeeWalletBody"
+              }
+            }
+          },
+          "description": "SetFeeWalletBody",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Fee wallet saved successfully"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/FeeWalletResponse"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/ApiResponseMetaSchema"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Fee wallet saved successfully"
+          },
+          "400": {
+            "description": "wallet_id is missing or malformed, or the wallet is not a USDC custodial wallet of your default customer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_input"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authentication_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient role for this operation (Admin required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authorization_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The wallet was not found, or it belongs to another integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set your fee wallet",
+        "tags": [
+          "Fees"
+        ],
+        "description": "Choose the USDC wallet GlobalStack fees fall back to, or send `{ \"wallet_id\": null }` to clear it.\n\nA fee is taken from the account where the event happens. When that account can't cover it, the fee is converted to\nUSDC and taken from this wallet. With no fee wallet, or not enough in it, the request is refused with\n`fee_funds_insufficient` (unless you are billed by invoice).\n\nThe wallet must hold USDC, be custodial, and belong to your **default customer**, the customer that holds your own\nfunds. A wallet of any other customer is refused, so your fees are never taken from money you hold for them.\n\nRequires the Admin role.\n"
+      }
+    },
     "/v1/wallets/{id}/deposit-addresses": {
       "post": {
         "operationId": "DepositAddressController.create",
@@ -14979,6 +15236,9 @@
     },
     {
       "name": "Transactions"
+    },
+    {
+      "name": "Fees"
     },
     {
       "name": "Notification Webhooks"
