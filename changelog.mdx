@@ -6,6 +6,16 @@ description: "Notable changes to the Global Stack API — new endpoints, behavio
 Changes that affect how you integrate: new endpoints and fields, behavior changes, and new error
 or failure codes. Breaking changes are called out explicitly.
 
+<Update label="2026-12-01" tags={["New feature"]}>
+  ## Collection fee on auto-onramp deposits
+
+  A fiat deposit into an auto-onramp credential (a fiat credential on a crypto wallet) can now carry
+  GlobalStack's collection fee, as a deposit into a same-currency account already does. It is taken
+  in the deposit's currency before conversion, so the amount converted is the deposit less the
+  provider's fee and the collection fee. The fee shows in the deposit's `fees`. See
+  [Auto-conversion credentials](/guides/auto-conversion#fees).
+</Update>
+
 <Update label="2026-11-27" tags={["New feature"]}>
   ## Global Stack plugin for coding agents
 
