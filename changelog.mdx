@@ -32,6 +32,19 @@ or failure codes. Breaking changes are called out explicitly.
   currencies the quote returns `invalid_input`. See [Split payments](/guides/split-payments).
 </Update>
 
+<Update label="2026-12-01" tags={["New feature", "New field"]}>
+  ## Account creation fee on bank credentials
+
+  Opening a bank credential (a [virtual account](/guides/virtual-accounts)) can now carry
+  GlobalStack's account creation fee, depending on your pricing. It is taken from the wallet's
+  balance in the wallet's currency, or from your fee wallet when the wallet can't cover it. If
+  neither can, [`POST /v1/wallets/{id}/credentials`](/api-reference/wallets/create-a-wallet-credential)
+  returns `422 fee_funds_insufficient` and no account is opened. Crypto credentials carry no
+  creation fee.
+
+  Credentials now carry a `fees` array, present when a fee was charged, on create, get and list.
+</Update>
+
 <Update label="2026-12-01" tags={["New feature"]}>
   ## Fee wallet
 

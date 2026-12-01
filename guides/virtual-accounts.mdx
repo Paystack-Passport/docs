@@ -76,6 +76,15 @@ customer.
 
 {/* TODO before merge: confirm the NGN account name is the customer's name and not prefixed. */}
 
+## Account creation fee
+
+Depending on your pricing, opening a virtual account can carry an account creation fee. It is
+taken from the wallet's balance, in the wallet's currency. When the wallet can't cover it, which is
+usual for a brand-new wallet, it is taken from your
+[fee wallet](/api-reference/fees/get-your-fee-wallet) in USDC. If neither can cover it, the request
+fails with `422 fee_funds_insufficient` and no account is opened. A charged fee shows in the
+credential's `fees`.
+
 ## Required customer details
 
 Some currencies need more than a name and email before a bank account can be opened:
