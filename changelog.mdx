@@ -22,6 +22,21 @@ or failure codes. Breaking changes are called out explicitly.
   currencies the quote returns `invalid_input`. See [Split payments](/guides/split-payments).
 </Update>
 
+<Update label="2026-12-01" tags={["New field", "Webhook"]}>
+  ## GlobalStack fees on deposits
+
+  Deposit transactions now show the GlobalStack fees charged on them in a new `fees` array, on
+  [`GET /v1/transactions`](/api-reference/transactions/list-transactions) and in the `deposit.*`
+  webhooks. Each entry gives the fee `type` (for a deposit, `collection`), who took it
+  (`charged_by`), the `amount` and `currency`, the `amount_usd`, and who paid (`charged_to`):
+  `account` when it was taken from the deposit, or `invoice` when it is billed to you later.
+
+  `fees` is present only when a fee was charged. A deposit is credited in full (`destination_amount`);
+  a collection fee is a separate debit from the wallet, never more than what the deposit credited.
+  A deposit that is held (`deposit.held`) is charged when it is released, so its fee first appears on
+  `deposit.confirmed`. Whether you pay a collection fee depends on your pricing plan.
+</Update>
+
 <Update label="2026-11-16" tags={["New feature", "Webhook"]}>
   ## Split payments
 
