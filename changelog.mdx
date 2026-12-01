@@ -42,7 +42,8 @@ or failure codes. Breaking changes are called out explicitly.
   returns `422 fee_funds_insufficient` and no account is opened. Crypto credentials carry no
   creation fee.
 
-  Credentials now carry a `fees` array, present when a fee was charged, on create, get and list.
+  Credentials now carry a `fees` array, present when a fee was charged: on create, get and list, and
+  in the `credentials` of `GET /v1/wallets/{id}`.
 </Update>
 
 <Update label="2026-12-01" tags={["New feature"]}>
