@@ -33,7 +33,8 @@ or failure codes. Breaking changes are called out explicitly.
 
   `fees` is present only when a fee was charged. A deposit is credited in full (`destination_amount`);
   a collection fee is a separate debit from the wallet, never more than what the deposit credited.
-  Whether you pay a collection fee depends on your pricing plan.
+  A deposit that is held (`deposit.held`) is charged when it is released, so its fee first appears on
+  `deposit.confirmed`. Whether you pay a collection fee depends on your pricing plan.
 </Update>
 
 <Update label="2026-11-16" tags={["New feature", "Webhook"]}>
