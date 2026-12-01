@@ -214,7 +214,9 @@ conversion.
 
 ## Fees
 
-Auto-conversion fees follow the FX conversion contract: the destination amount is **net of fees**, and the fee breakdown is on the `conversion.*` webhook payloads. See [failure reasons](/reference/failure-reasons) for the codes surfaced on a failed conversion.
+Auto-conversion fees follow the FX conversion contract: the destination amount is **net of fees**, and the fee breakdown is on the `conversion.*` webhook payloads.
+
+On an **auto-onramp** credential, a fiat deposit may also carry GlobalStack's collection fee, depending on your pricing. It is taken in the deposit's currency **before** conversion, so the amount converted is the deposit less the provider's fee and the collection fee. The fee shows in the deposit's `fees`. Auto-offramp (crypto) deposits carry no collection fee. See [failure reasons](/reference/failure-reasons) for the codes surfaced on a failed conversion.
 
 ## Recovery on failure
 
