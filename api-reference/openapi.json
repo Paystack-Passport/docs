@@ -812,6 +812,13 @@
               ]
             }
           },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/FeeEntryResponse"
+            },
+            "type": "array",
+            "description": "GlobalStack fees charged on this transaction (for a deposit, the collection fee taken from it). Present only when at least one fee was charged."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3534,6 +3541,57 @@
         "type": "object",
         "required": [
           "line_items"
+        ]
+      },
+      "FeeEntryResponse": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The fee type: a GlobalStack fee type, or `network` for an on-chain fee.",
+            "example": "collection"
+          },
+          "charged_by": {
+            "type": "string",
+            "enum": [
+              "globalstack",
+              "network"
+            ],
+            "description": "Who takes the fee: `globalstack`, or `network` for an on-chain network fee.",
+            "example": "globalstack"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Amount charged, in `currency`.",
+            "example": "25.00"
+          },
+          "currency": {
+            "type": "string",
+            "example": "ZAR"
+          },
+          "amount_usd": {
+            "type": "string",
+            "nullable": true,
+            "description": "The fee in USD, floored to cents; null when no rate was available.",
+            "example": "1.38"
+          },
+          "charged_to": {
+            "enum": [
+              "account",
+              "fee_wallet",
+              "invoice"
+            ],
+            "type": "string",
+            "nullable": true,
+            "description": "Who paid: the account, the merchant's fee wallet, or `invoice` (billed later). Null on `network` fees.",
+            "example": "account"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "charged_by",
+          "amount",
+          "currency"
         ]
       },
       "SplitShareDto": {
