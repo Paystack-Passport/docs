@@ -2289,6 +2289,39 @@
           "memberships"
         ]
       },
+      "FeeWalletResponse": {
+        "properties": {
+          "wallet_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The USDC wallet GlobalStack fees fall back to when the event's own account can't cover them. Null when none is set.",
+            "example": "wal_01JE3A4B5C6D7E8F9G0H1J2K3M"
+          },
+          "set_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the current setting was made. Null when the fee wallet was never set.",
+            "example": "2026-12-01T10:00:00.000Z"
+          }
+        },
+        "type": "object"
+      },
+      "SetFeeWalletBody": {
+        "properties": {
+          "wallet_id": {
+            "pattern": "^wal_[0-9A-Za-z]+$",
+            "type": "string",
+            "not": {
+              "type": "null"
+            },
+            "nullable": true,
+            "description": "A USDC custodial wallet of your default customer, or null to clear the fee wallet.",
+            "example": "wal_01JE3A4B5C6D7E8F9G0H1J2K3M"
+          }
+        },
+        "type": "object"
+      },
       "CreateDepositAddressDto": {
         "properties": {
           "network": {
@@ -2754,6 +2787,13 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/FeeEntryResponse"
+            },
+            "type": "array",
+            "description": "GlobalStack fees charged for this credential (the named account creation fee). Present only when at least one fee was charged."
           },
           "details": {
             "type": "object",
@@ -11506,6 +11546,230 @@
         "description": "Returns the authenticated caller's identity, current active membership, all active memberships across integrations, and effective role. The `user` block represents the consumer principal the request acts as — populated for both JWT and API key auth via the bound membership. It is `null` for internal-owned keys (no consumer membership)."
       }
     },
+    "/v1/fee-wallet": {
+      "get": {
+        "operationId": "FeeWalletController.get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Fee wallet fetched successfully"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/FeeWalletResponse"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/ApiResponseMetaSchema"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Fee wallet fetched successfully"
+          },
+          "401": {
+            "description": "Unauthorized — invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authentication_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get your fee wallet",
+        "tags": [
+          "Fees"
+        ],
+        "description": "Your fee wallet: the USDC wallet GlobalStack fees fall back to when the account where an event happens can't cover\nits fee. `wallet_id` is `null` when none is set.\n"
+      },
+      "put": {
+        "operationId": "FeeWalletController.set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeeWalletBody"
+              }
+            }
+          },
+          "description": "SetFeeWalletBody",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data",
+                        "meta"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Fee wallet saved successfully"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/FeeWalletResponse"
+                        },
+                        "meta": {
+                          "$ref": "#/components/schemas/ApiResponseMetaSchema"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Fee wallet saved successfully"
+          },
+          "400": {
+            "description": "wallet_id is missing or malformed, or the wallet is not a USDC custodial wallet of your default customer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_input"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authentication_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient role for this operation (Admin required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "authorization_failed"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The wallet was not found, or it belongs to another integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not_found"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set your fee wallet",
+        "tags": [
+          "Fees"
+        ],
+        "description": "Choose the USDC wallet GlobalStack fees fall back to, or send `{ \"wallet_id\": null }` to clear it.\n\nA fee is taken from the account where the event happens. When that account can't cover it, the fee is converted to\nUSDC and taken from this wallet. With no fee wallet, or not enough in it, the request is refused with\n`fee_funds_insufficient` (unless you are billed by invoice).\n\nThe wallet must hold USDC, be custodial, and belong to your **default customer**, the customer that holds your own\nfunds. A wallet of any other customer is refused, so your fees are never taken from money you hold for them.\n\nRequires the Admin role.\n"
+      }
+    },
     "/v1/wallets/{id}/deposit-addresses": {
       "post": {
         "operationId": "DepositAddressController.create",
@@ -12950,13 +13214,39 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable — a bank credential carries the named account creation fee. `fee_funds_insufficient`: neither the wallet's balance nor your fee wallet covers it, so no account is created. `fee_unpriced`: no price applies to it. Branch on the `code` field of the response envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "fee_funds_insufficient",
+                            "fee_unpriced"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "summary": "Create a wallet credential",
         "tags": [
           "Wallets"
         ],
-        "description": "Add a way to pay into a wallet. A **bank** credential gives you a named local bank account, a\n[virtual account](https://docs.globalstack.io/guides/virtual-accounts). A **crypto** credential\ngives you an on-chain address.\n\n### Body\n\n| Field | Required | Description |\n| --- | --- | --- |\n| `network` | Yes | `bank` for fiat (the only fiat network today, so `mobile_money` is rejected). For crypto: `solana`, `base` or `ethereum`. |\n| `currency` | No | Omit it to match the wallet. Send a different currency for an auto-converting credential (below). |\n| `country_code` | No | Needed when `currency` exists in several countries, e.g. `XOF`. For a same-currency credential it must match the wallet's country. |\n| `type` | No | `fiat` or `crypto`. Inferred from the currency. If sent, it must match. |\n| `label` | No | Max 128 chars. |\n| `metadata` | No | `Record<string, string>`. |\n| `merchantReference` | No | Your id. Generated if omitted. |\n\n### Bank credentials (virtual accounts)\n\n- **The customer must be verified.** If the wallet's owner hasn't passed KYC, you get\n  `409 invalid_status`.\n- **Some currencies need extra customer details.** GHS needs a phone number. NGN needs a phone\n  number and, for individuals, a date of birth and address. Put them on the customer's `profile`\n  before you create the credential. A missing GHS phone, or a missing NGN date of birth or address,\n  is rejected with `400 invalid_input` naming the field.\n- **It may start `pending`.** Fetch the credential until `status` is `active`. `details` then\n  holds `accountName`, `accountNumber`, `bankName`, `bankCode` and `currency`.\n- **Deposit reference.** Some ZAR accounts also return `details.reference`. The payer must quote it,\n  or the deposit can't be matched automatically. If it's absent, no reference is needed.\n\n### Auto-converting credentials\n\nSend a `currency` different from the wallet's, and every deposit converts into the wallet's\ncurrency at the rate at deposit time. Only fiat ↔ crypto pairs are allowed.\n\n| Credential | Wallet | Result |\n| --- | --- | --- |\n| Fiat (e.g. `NGN`, network `bank`) | Crypto (e.g. `USDC`) | **Auto-onramp.** The payer sends fiat, and the wallet is credited in crypto. Both currencies need `can_onramp`. |\n| Crypto (e.g. `USDC`, network `base`) | Fiat (e.g. `NGN`) | **Auto-offramp.** The payer sends crypto, and the wallet is credited in fiat. Both need `can_offramp`. |\n\n`network` is checked against the credential's own currency. See\n[Auto-conversion](https://docs.globalstack.io/guides/auto-conversion).\n\n### Errors\n\n| Status | Code | When |\n| --- | --- | --- |\n| 400 | `invalid_input` | Unsupported network, a fiat network other than `bank`, a mismatched `type` or `country_code`, an unsupported currency pair, or missing customer details. |\n| 409 | `invalid_status` | Fiat credential, and the customer's KYC isn't approved. |\n\n### Example\n\n```\nPOST /v1/wallets/wal_01HXYZ…/credentials\n{ \"network\": \"bank\", \"label\": \"Ama — collections\" }\n```\n"
+        "description": "Add a way to pay into a wallet. A **bank** credential gives you a named local bank account, a\n[virtual account](https://docs.globalstack.io/guides/virtual-accounts). A **crypto** credential\ngives you an on-chain address.\n\n### Body\n\n| Field | Required | Description |\n| --- | --- | --- |\n| `network` | Yes | `bank` for fiat (the only fiat network today, so `mobile_money` is rejected). For crypto: `solana`, `base` or `ethereum`. |\n| `currency` | No | Omit it to match the wallet. Send a different currency for an auto-converting credential (below). |\n| `country_code` | No | Needed when `currency` exists in several countries, e.g. `XOF`. For a same-currency credential it must match the wallet's country. |\n| `type` | No | `fiat` or `crypto`. Inferred from the currency. If sent, it must match. |\n| `label` | No | Max 128 chars. |\n| `metadata` | No | `Record<string, string>`. |\n| `merchantReference` | No | Your id. Generated if omitted. |\n\n### Bank credentials (virtual accounts)\n\n- **The customer must be verified.** If the wallet's owner hasn't passed KYC, you get\n  `409 invalid_status`.\n- **Some currencies need extra customer details.** GHS needs a phone number. NGN needs a phone\n  number and, for individuals, a date of birth and address. Put them on the customer's `profile`\n  before you create the credential. A missing GHS phone, or a missing NGN date of birth or address,\n  is rejected with `400 invalid_input` naming the field.\n- **It may start `pending`.** Fetch the credential until `status` is `active`. `details` then\n  holds `accountName`, `accountNumber`, `bankName`, `bankCode` and `currency`.\n- **Deposit reference.** Some ZAR accounts also return `details.reference`. The payer must quote it,\n  or the deposit can't be matched automatically. If it's absent, no reference is needed.\n- **Account creation fee.** Depending on your pricing, a bank credential may carry GlobalStack's\n  named account creation fee. It is taken from the wallet's balance, in the wallet's currency, or\n  from your [fee wallet](https://docs.globalstack.io/api-reference/fees/get-your-fee-wallet) when the wallet can't cover it. If\n  neither can, the request fails with `422 fee_funds_insufficient` and no account is created. The\n  fee shows in the credential's `fees`. Crypto credentials carry no creation fee.\n\n### Auto-converting credentials\n\nSend a `currency` different from the wallet's, and every deposit converts into the wallet's\ncurrency at the rate at deposit time. Only fiat ↔ crypto pairs are allowed.\n\n| Credential | Wallet | Result |\n| --- | --- | --- |\n| Fiat (e.g. `NGN`, network `bank`) | Crypto (e.g. `USDC`) | **Auto-onramp.** The payer sends fiat, and the wallet is credited in crypto. Both currencies need `can_onramp`. |\n| Crypto (e.g. `USDC`, network `base`) | Fiat (e.g. `NGN`) | **Auto-offramp.** The payer sends crypto, and the wallet is credited in fiat. Both need `can_offramp`. |\n\n`network` is checked against the credential's own currency. See\n[Auto-conversion](https://docs.globalstack.io/guides/auto-conversion).\n\n### Errors\n\n| Status | Code | When |\n| --- | --- | --- |\n| 400 | `invalid_input` | Unsupported network, a fiat network other than `bank`, a mismatched `type` or `country_code`, an unsupported currency pair, or missing customer details. |\n| 409 | `invalid_status` | Fiat credential, and the customer's KYC isn't approved. |\n| 422 | `fee_funds_insufficient` | Bank credential, and neither the wallet nor your fee wallet covers the account creation fee. |\n| 422 | `fee_unpriced` | Bank credential, and no price applies to its account creation fee. |\n\n### Example\n\n```\nPOST /v1/wallets/wal_01HXYZ…/credentials\n{ \"network\": \"bank\", \"label\": \"Ama — collections\" }\n```\n"
       },
       "get": {
         "operationId": "CredentialController.list",
@@ -14979,6 +15269,9 @@
     },
     {
       "name": "Transactions"
+    },
+    {
+      "name": "Fees"
     },
     {
       "name": "Notification Webhooks"
