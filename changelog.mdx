@@ -14,7 +14,8 @@ or failure codes. Breaking changes are called out explicitly.
   `GET /v1/transfers`, and in the `transfer.success` webhook. `fee` is unchanged.
 
   Transfer pricing is rolling out per account. Once yours moves, the fee follows your pricing
-  agreement. It is still charged on top of the amount, from the wallet when it can cover it, or
+  agreement, and `fees.payment_methods[].transfer` on `GET /v1/currencies` shows your own prices
+  (and a customer's, when you pass `customer_id`). It is still charged on top of the amount, from the wallet when it can cover it, or
   otherwise from your [fee wallet](/api-reference/fees/get-your-fee-wallet) in USDC. If you're
   invoiced for fees, only the amount is debited. A failed transfer is never charged. New errors on
   [`POST /v1/transfers`](/api-reference/transfers/execute-a-transfer):

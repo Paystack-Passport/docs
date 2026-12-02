@@ -264,10 +264,10 @@ curl https://api.globalstack.io/v1/notifications/webhooks \
     too, it is taken from your fee wallet in USDC; if you're invoiced for fees, only `amount` is
     debited. The fee is charged when the transfer succeeds, never for a failed one.
 
-    To estimate the fee before you send, read your route's standard schedule from
-    `fees.payment_methods[].transfer` on `GET /v1/currencies`. The calculation is on the
-    [Execute a transfer](/api-reference/transfers/execute-a-transfer) reference, under "Fiat
-    transfers". If you agreed different pricing, your fee follows your agreement.
+    To estimate the fee before you send, read your route's schedule from
+    `fees.payment_methods[].transfer` on `GET /v1/currencies`: it shows your own pricing. The
+    calculation is on the [Execute a transfer](/api-reference/transfers/execute-a-transfer)
+    reference, under "Fiat transfers".
   </Step>
 
   <Step title="Send the transfer">
