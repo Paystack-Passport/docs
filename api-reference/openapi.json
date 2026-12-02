@@ -656,7 +656,14 @@
           "fee": {
             "$ref": "#/components/schemas/Object",
             "nullable": true,
-            "description": "Fee charged on top of `amount` and debited from the same wallet, so the wallet is debited `amount` + `fee` while the beneficiary receives `amount` in full. Null for crypto transfers, which carry no transfer fee."
+            "description": "The transfer fee, charged on top of `amount`: the beneficiary receives `amount` in full. The wallet is debited `amount` + `fee`, unless the fee is paid from your fee wallet or invoiced (see `fees`). Null for crypto transfers, which carry no transfer fee."
+          },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/FeeEntryResponse"
+            },
+            "type": "array",
+            "description": "GlobalStack fees charged on this transfer, and who paid them (`charged_to`). Charged when the transfer succeeds. Present only when at least one fee was charged."
           },
           "metadata": {
             "type": "object",
@@ -3568,21 +3575,6 @@
           "currency"
         ]
       },
-      "FeeResponse": {
-        "properties": {
-          "line_items": {
-            "items": {
-              "$ref": "#/components/schemas/FeeLineItemResponse"
-            },
-            "type": "array",
-            "description": "Per-component fee breakdown copied from the quote. Empty when the quote carried no fee components."
-          }
-        },
-        "type": "object",
-        "required": [
-          "line_items"
-        ]
-      },
       "FeeEntryResponse": {
         "properties": {
           "type": {
@@ -3632,6 +3624,21 @@
           "charged_by",
           "amount",
           "currency"
+        ]
+      },
+      "FeeResponse": {
+        "properties": {
+          "line_items": {
+            "items": {
+              "$ref": "#/components/schemas/FeeLineItemResponse"
+            },
+            "type": "array",
+            "description": "Per-component fee breakdown copied from the quote. Empty when the quote carried no fee components."
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_items"
         ]
       },
       "SplitShareDto": {
@@ -6279,7 +6286,7 @@
         "tags": [
           "Transfers"
         ],
-        "description": "Pay out from a wallet to a beneficiary in the **same currency**. The beneficiary decides where the\nmoney goes: a fiat beneficiary pays a bank account, mobile money wallet or PayShap proxy, and a\ncrypto beneficiary pays an on-chain address.\n\nThe transfer starts as `processing` and then becomes `success` or `failed`. Follow it with the\n`transfer.*` webhooks.\n\n### Body\n\n| Field | Required | Description |\n| --- | --- | --- |\n| `wallet_id` | Yes | The wallet to pay from (`wal_…`). |\n| `beneficiary_id` | Yes | Who to pay (`ben_…`). Must be in the wallet's currency. |\n| `amount` | Yes | Decimal string, within the network's outbound limits. |\n| `reference` | Yes | Your id, unique per integration and never reusable. A reused one returns `409 duplicate_resource`. |\n| `source_currency`, `destination_currency` | No | If sent, they must match the wallet and beneficiary currencies. |\n| `metadata` | No | `Record<string, string>`. |\n\nSend an `Idempotency-Key` header so retries are safe.\n\n### Fiat transfers\n\n| Currency | Destination | Beneficiary needs |\n| --- | --- | --- |\n| NGN | Bank | 10-digit NUBAN + bank `provider_id` |\n| ZAR | Bank | Account number + the bank's `provider_id` + `account_name` |\n| ZAR | PayShap | Mobile number (E.164) or ShapName |\n| GHS | Bank | Account number + bank `provider_id` |\n| GHS | Mobile money | Mobile number + operator `provider_id` |\n\n**Fees are added on top.** The beneficiary receives `amount` in full, and your wallet is debited\n`amount + fee`. The wallet must hold both, or the request fails with\n`422 ledger_insufficient_funds`. The response shows the charge as `fee: { amount, currency }`.\n\n**To know the fee in advance**, read your route's schedule from\n`fees.payment_methods[].transfer` on `GET /v1/currencies`:\n\n1. Take the tiers whose `[transaction_value_min, transaction_value_max]` range contains your\n   amount. Both ends are inclusive.\n2. Sort them by `weight`, lowest first.\n3. For each tier, deduct `max(min_fee, min(raw, max_fee))` from a running net. `raw` is\n   `fee_value` for a `flat` tier, or `net × fee_value / 100` for a `percentage` tier.\n4. The fee is the sum of the deductions, rounded down to 2 decimal places.\n\nA route with no published schedule is refused with `400 invalid_input` before the transfer is\ncreated, so your `reference` stays unused.\n\n### Crypto transfers\n\n- No fee: `fee` is `null`.\n- USDC settles in whole cents, so `amount` can have at most **2 decimal places**, ignoring trailing zeros.\n  `2.980000` is fine, but `2.980228` returns `400 invalid_amount_precision`.\n\n### Errors\n\n| Status | Code | When |\n| --- | --- | --- |\n| 400 | `invalid_input` | Currencies don't match, the beneficiary is missing details its route needs, or the route has no fee schedule. |\n| 400 | `invalid_amount_precision` | USDC amount with more than 2 decimal places. |\n| 409 | `duplicate_resource` | `reference` already used. |\n| 422 | `ledger_insufficient_funds` | The balance doesn't cover `amount` (+ `fee` for fiat). |\n\n### Example\n\n```\nPOST /v1/transfers\nIdempotency-Key: payout-inv-2026-001\n{\n  \"wallet_id\": \"wal_01HXYZ…\",\n  \"beneficiary_id\": \"ben_01KPBAP…\",\n  \"amount\": \"250.00\",\n  \"reference\": \"payout-inv-2026-001\"\n}\n```\n",
+        "description": "Pay out from a wallet to a beneficiary in the **same currency**. The beneficiary decides where the\nmoney goes: a fiat beneficiary pays a bank account, mobile money wallet or PayShap proxy, and a\ncrypto beneficiary pays an on-chain address.\n\nThe transfer starts as `processing` and then becomes `success` or `failed`. Follow it with the\n`transfer.*` webhooks.\n\n### Body\n\n| Field | Required | Description |\n| --- | --- | --- |\n| `wallet_id` | Yes | The wallet to pay from (`wal_…`). |\n| `beneficiary_id` | Yes | Who to pay (`ben_…`). Must be in the wallet's currency. |\n| `amount` | Yes | Decimal string, within the network's outbound limits. |\n| `reference` | Yes | Your id, unique per integration and never reusable. A reused one returns `409 duplicate_resource`. |\n| `source_currency`, `destination_currency` | No | If sent, they must match the wallet and beneficiary currencies. |\n| `metadata` | No | `Record<string, string>`. |\n\nSend an `Idempotency-Key` header so retries are safe.\n\n### Fiat transfers\n\n| Currency | Destination | Beneficiary needs |\n| --- | --- | --- |\n| NGN | Bank | 10-digit NUBAN + bank `provider_id` |\n| ZAR | Bank | Account number + the bank's `provider_id` + `account_name` |\n| ZAR | PayShap | Mobile number (E.164) or ShapName |\n| GHS | Bank | Account number + bank `provider_id` |\n| GHS | Mobile money | Mobile number + operator `provider_id` |\n\n**Fees are added on top.** The beneficiary receives `amount` in full, and your wallet is debited\n`amount + fee`. The wallet must hold `amount`, or the request fails with\n`422 ledger_insufficient_funds`. If it can't also cover the fee, the fee is taken from your fee wallet\nin USDC; if neither can, the request fails with `422 fee_funds_insufficient`. If you're invoiced for\nfees, only `amount` is debited. The response shows the fee as `fee: { amount, currency }`.\n\nThe fee is charged when the transfer succeeds. Nothing is charged for a failed transfer. Once\ncharged, it appears in `fees`, with who paid it in `charged_to` (`account`, `fee_wallet` or\n`invoice`), on `GET /v1/transfers/:id` and in the `transfer.success` webhook.\n\n**To estimate the fee in advance**, read your route's schedule from\n`fees.payment_methods[].transfer` on `GET /v1/currencies`. It shows the standard prices; if you have\nagreed different pricing, your fee follows your agreement.\n\n1. Take the tiers whose `[transaction_value_min, transaction_value_max]` range contains your\n   amount. Both ends are inclusive.\n2. Sort them by `weight`, lowest first.\n3. For each tier, deduct `max(min_fee, min(raw, max_fee))` from a running net. `raw` is\n   `fee_value` for a `flat` tier, or `net × fee_value / 100` for a `percentage` tier.\n4. The fee is the sum of the deductions, rounded down to 2 decimal places.\n\nA route that can't be priced is refused before the transfer is created, so your `reference` stays\nunused.\n\n### Crypto transfers\n\n- No fee: `fee` is `null`.\n- USDC settles in whole cents, so `amount` can have at most **2 decimal places**, ignoring trailing zeros.\n  `2.980000` is fine, but `2.980228` returns `400 invalid_amount_precision`.\n\n### Errors\n\n| Status | Code | When |\n| --- | --- | --- |\n| 400 | `invalid_input` | Currencies don't match, the beneficiary is missing details its route needs, or the route can't be priced. |\n| 400 | `invalid_amount_precision` | USDC amount with more than 2 decimal places. |\n| 409 | `duplicate_resource` | `reference` already used. |\n| 422 | `ledger_insufficient_funds` | The balance doesn't cover `amount` (+ `fee` for fiat). |\n| 422 | `fee_funds_insufficient` | Neither the wallet nor your fee wallet covers the fee. |\n| 422 | `fee_unpriced` | The route can't be priced. |\n\n### Example\n\n```\nPOST /v1/transfers\nIdempotency-Key: payout-inv-2026-001\n{\n  \"wallet_id\": \"wal_01HXYZ…\",\n  \"beneficiary_id\": \"ben_01KPBAP…\",\n  \"amount\": \"250.00\",\n  \"reference\": \"payout-inv-2026-001\"\n}\n```\n",
         "parameters": [
           {
             "in": "header",
@@ -6568,7 +6575,7 @@
         "tags": [
           "Transfers"
         ],
-        "description": "Fetch a single transfer by its `tfr_…` id. Returns `404 not_found` when the transfer does not exist.\n"
+        "description": "Fetch a single transfer by its `tfr_…` id. Returns `404 not_found` when the transfer does not exist.\n\nOnce a fiat transfer succeeds, `fees` lists the GlobalStack fees charged on it and who paid each one.\n"
       }
     },
     "/v1/transactions": {
