@@ -6,6 +6,28 @@ description: "Notable changes to the Global Stack API — new endpoints, behavio
 Changes that affect how you integrate: new endpoints and fields, behavior changes, and new error
 or failure codes. Breaking changes are called out explicitly.
 
+<Update label="2026-12-02" tags={["New field", "Webhook", "Behavior change"]}>
+  ## GlobalStack fees on transfers
+
+  Fiat transfers now carry a `fees` array once the transfer succeeds: the GlobalStack transfer fee
+  and who paid it (`charged_to`). It appears on `GET /v1/transfers/{transferId}`, on
+  `GET /v1/transfers`, and in the `transfer.success` webhook. `fee` is unchanged.
+
+  Transfer pricing is rolling out per account. Once yours moves, the fee follows your pricing
+  agreement, and `fees.payment_methods[].transfer` on `GET /v1/currencies` shows your own prices
+  (and a customer's, when you pass `customer_id`). It is still charged on top of the amount, from the wallet when it can cover it, or
+  otherwise from your [fee wallet](/api-reference/fees/get-your-fee-wallet) in USDC. If you're
+  invoiced for fees, only the amount is debited. A failed transfer is never charged. New errors on
+  [`POST /v1/transfers`](/api-reference/transfers/execute-a-transfer):
+  `422 fee_funds_insufficient` when neither the wallet nor the fee wallet covers the fee, and
+  `422 fee_unpriced` when the route can't be priced.
+
+  **Behavior change:** a transfer whose wallet covers `amount` but not the fee, with no fee wallet
+  able to pay it, now returns `422 fee_funds_insufficient` instead of `422 ledger_insufficient_funds`.
+  A route that can't be priced now returns `422 fee_unpriced` instead of `400 invalid_input`. If
+  your integration branches on these codes, handle the new ones.
+</Update>
+
 <Update label="2026-11-27" tags={["New feature"]}>
   ## Global Stack plugin for coding agents
 

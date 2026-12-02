@@ -294,9 +294,31 @@ The source balance doesn't have enough available funds.
 
 **Common causes**
 - The wallet's available balance is below the requested amount (funds may be held/pending).
-- On a fiat transfer, the balance covers the amount but not the amount **plus the transfer fee**. The fee is charged on top, so the wallet is debited `amount` + `fee` while your beneficiary receives `amount` in full.
+- On a fiat transfer whose fee your fee wallet can't pay, the balance covers the amount but not the amount **plus the transfer fee**. The fee is charged on top, so the wallet is debited `amount` + `fee` while your beneficiary receives `amount` in full.
 
-**What to do** — The source balance does not have enough available funds for this amount. Fund the wallet or lower the amount and retry. For a fiat transfer, work out the fee from `fees.payment_methods[].transfer` on `GET /v1/currencies` and make sure the balance covers both.
+**What to do** — The source balance does not have enough available funds for this amount. Fund the wallet or lower the amount and retry. For a fiat transfer, estimate the fee from `fees.payment_methods[].transfer` on `GET /v1/currencies` and make sure the balance covers both.
+
+## Fee funds insufficient {#fee_funds_insufficient}
+
+**HTTP 422** · `fee_funds_insufficient`
+
+Neither the account the request uses nor your fee wallet can pay the GlobalStack fee. Nothing was created or debited.
+
+**Common causes**
+- A fiat transfer or a bank credential whose wallet covers the amount, or nothing, but not the fee, with no fee wallet set or a fee wallet short of the fee in USDC.
+
+**What to do** — Fund the wallet, or set and fund a [fee wallet](/api-reference/fees/set-your-fee-wallet), then retry. The same `reference` can be reused: it was not taken.
+
+## Fee unpriced {#fee_unpriced}
+
+**HTTP 422** · `fee_unpriced`
+
+The request needs a GlobalStack fee that has no price for this route. Nothing was created or debited.
+
+**Common causes**
+- A fiat transfer to a currency and destination your pricing doesn't cover.
+
+**What to do** — Contact support to have the route priced. The same `reference` can be reused.
 
 ## Rate limited {#rate_limited}
 
