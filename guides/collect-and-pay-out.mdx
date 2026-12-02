@@ -260,11 +260,14 @@ curl https://api.globalstack.io/v1/notifications/webhooks \
 
   <Step title="Check the fee (optional)">
     A local-currency transfer is charged a fee **on top of** the amount. The beneficiary receives
-    `amount` in full, and the wallet is debited `amount` + `fee`, so the balance must cover both.
+    `amount` in full, and the wallet is debited `amount` + `fee`. If the wallet can't cover the fee
+    too, it is taken from your fee wallet in USDC; if you're invoiced for fees, only `amount` is
+    debited. The fee is charged when the transfer succeeds, never for a failed one.
 
-    To work out the fee before you send, read your route's schedule from
+    To estimate the fee before you send, read your route's standard schedule from
     `fees.payment_methods[].transfer` on `GET /v1/currencies`. The calculation is on the
-    [Execute a transfer](/api-reference/transfers/execute-a-transfer) reference, under "Fiat transfers".
+    [Execute a transfer](/api-reference/transfers/execute-a-transfer) reference, under "Fiat
+    transfers". If you agreed different pricing, your fee follows your agreement.
   </Step>
 
   <Step title="Send the transfer">
@@ -282,11 +285,13 @@ curl https://api.globalstack.io/v1/notifications/webhooks \
       }'
     ```
 
-    The transfer starts as `processing`, and the response's `fee` shows what you were charged:
+    The transfer starts as `processing`, and the response's `fee` shows the transfer fee:
 
     ```json
     "fee": { "amount": "2.50", "currency": "GHS" }
     ```
+
+    Once the transfer succeeds, `fees` shows the fee charged and who paid it (`charged_to`).
   </Step>
 
   <Step title="Track the outcome">
