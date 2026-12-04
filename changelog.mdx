@@ -6,6 +6,27 @@ description: "Notable changes to the Global Stack API — new endpoints, behavio
 Changes that affect how you integrate: new endpoints and fields, behavior changes, and new error
 or failure codes. Breaking changes are called out explicitly.
 
+<Update label="2026-12-04" tags={["New field", "Webhook", "New error"]}>
+  ## GlobalStack fees on onramps and offramps
+
+  Onramp and offramp quotes, onramps and offramps now carry a `fees` array: the fee and who paid it
+  (`charged_to`: `account` when it's taken from the money converted, `invoice` when you're invoiced),
+  plus any on-chain network fee as its own line (`charged_by: network`). It appears on
+  [`POST /v1/onramps/quotes`](/api-reference/quotes/create-an-onramp-quote) and
+  [`POST /v1/offramps/quotes`](/api-reference/quotes/create-an-offramp-quote), on
+  `GET /v1/quotes/{quoteId}`, on the onramp and offramp endpoints, and in the `onramp.*` and
+  `offramp.*` webhooks. While a conversion is in progress, `fees` shows the fee as quoted; once it
+  succeeds, the fee charged. A failed or returned onramp or offramp isn't charged a fee and shows
+  none. `charged_by: provider` marks a fee the payment provider took under its own prices on that
+  route; GlobalStack doesn't charge it.
+
+  Onramp and offramp pricing is rolling out. Once it reaches your account, the fee follows your
+  pricing agreement, and `fees.payment_methods[].onramp` and `.offramp` on `GET /v1/currencies`
+  show your own tiers (and a customer's, when you pass `customer_id`), including `weight`. New
+  errors on the quote endpoints: `422 fee_unpriced` when the corridor can't be priced, and
+  `422 fee_below_cost` when its fee can't be applied right now. No quote is created in either case.
+</Update>
+
 <Update label="2026-12-02" tags={["New field", "Webhook", "Behavior change"]}>
   ## GlobalStack fees on transfers
 
