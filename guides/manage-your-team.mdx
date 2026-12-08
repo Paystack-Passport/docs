@@ -1,0 +1,117 @@
+---
+title: "Manage your team"
+description: "Invite colleagues to your Global Stack business, choose what each one can do, and hand over ownership."
+keywords: ["team", "invite", "members", "roles", "owner", "admin", "permissions"]
+---
+
+Your business on Global Stack is a team. Each person signs in with their own email and has one
+**role** in your business. You manage the team on the **Team** page of the
+[dashboard](https://dashboard.globalstack.io), under **Settings**.
+
+Team changes are made only in the dashboard. API keys can't invite, remove or change anyone.
+
+## Roles
+
+Every business has exactly one **Owner**. Everyone else is an **Admin**, a **Developer** or a
+**Viewer**.
+
+| Role | What they can do once your business is verified |
+| --- | --- |
+| **Viewer** | See balances, transactions, customers and the rest of your business data. |
+| **Developer** | Everything a Viewer can, plus send funds and every other money movement, and create and revoke API keys. |
+| **Admin** | Everything a Developer can, plus manage the team: invite people, change roles, remove members and cancel invites. |
+| **Owner** | Everything an Admin can, plus transfer ownership. |
+
+Only Admins and the Owner see the **Team** page.
+
+A few rules apply to every change:
+
+- Nobody can change or remove themselves.
+- You can only act on people at or below your own role, and only give a role up to your own. An
+  Admin can't change or remove the Owner.
+- Nobody is made Owner by a role change. Ownership moves only by a
+  [transfer](#transfer-ownership).
+
+### Before your business is verified
+
+You can build your team while your business verification is still in progress, so the people who
+need to complete it can join. Until verification is approved:
+
+- Admins and the Owner can open the **Team** page and invite, change roles and remove people.
+- Your business can have at most **10 pending invites** at a time. Cancel one to send another.
+- Business data and money movement stay unavailable to every role.
+
+If the verification is finally rejected, you can still manage the people already on your team, but
+you can't invite anyone new.
+
+## Invite someone
+
+<Steps>
+  <Step title="Open the invite panel">
+    On the **Team** page, select **Invite member**.
+  </Step>
+  <Step title="Enter their email and role">
+    Enter the email address they'll sign in with, and choose their role. You can give a role up to
+    your own. To make someone the Owner, invite them first, then
+    [transfer ownership](#transfer-ownership).
+  </Step>
+  <Step title="Confirm and send">
+    Confirm that you're authorised to share this person's email with Global Stack to invite them,
+    then select **Send invite**.
+  </Step>
+</Steps>
+
+The person receives an email naming your business, the role and who invited them. The link in it
+is valid for **7 days**. To join, they sign in to Global Stack, or create an account, with the
+email address you invited. A link opened with a different email doesn't work.
+
+You can't invite someone who's already on your team, or someone who already has a pending invite
+to your business.
+
+<Note>
+  Your business can send up to **20 invites an hour**, counting resends. If you reach the limit,
+  wait a little before sending more.
+</Note>
+
+## Pending and expired invites
+
+The **Invitations** list on the **Team** page has two views.
+
+| View | Shows | What you can do |
+| --- | --- | --- |
+| **Pending** | Invites waiting for the person to join, with the date each one expires. | **Resend** or **Cancel invite**. |
+| **Expired** | Invites that ran out before anyone joined. | Nothing: the link no longer works. Invite the person again to send a new one. |
+
+### Resend an invite
+
+**Resend** replaces the invite with a new one: a new link, valid for another 7 days. The link in
+the earlier email stops working, so the person should use the newest email.
+
+If an invite shows **Email not sent**, the invite exists but its email didn't go out. Select
+**Resend** to send it again.
+
+### Cancel an invite
+
+**Cancel invite** stops the link from working. The person isn't told. You can invite them again
+later.
+
+## Change someone's role
+
+Next to the member, select **Change role**, choose the new role and select **Save role**.
+
+## Remove someone
+
+Next to the member, select **Remove**, then confirm. Removing a member:
+
+- Ends their access to your business immediately.
+- Revokes the API keys they created.
+- Cancels the invites they sent that are still pending. People who already joined through their
+  invites stay on your team.
+
+## Transfer ownership
+
+Only the Owner can transfer ownership. Next to the member who should become the Owner, select
+**Transfer ownership**, then confirm.
+
+The member becomes the Owner and you become an Admin straight away. Only the new Owner can transfer
+ownership again.
