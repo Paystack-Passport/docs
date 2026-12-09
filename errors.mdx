@@ -317,8 +317,20 @@ The request needs a GlobalStack fee that has no price for this route. Nothing wa
 
 **Common causes**
 - A fiat transfer to a currency and destination your pricing doesn't cover.
+- An onramp or offramp quote on a corridor your pricing doesn't cover. No quote is created.
 
 **What to do** — Contact support to have the route priced. The same `reference` can be reused.
+
+## Fee below cost {#fee_below_cost}
+
+**HTTP 422** · `fee_below_cost`
+
+The GlobalStack fee for this onramp or offramp corridor can't be applied right now. No quote is created.
+
+**Common causes**
+- Your price on this corridor is temporarily below what the route costs to run.
+
+**What to do** — Contact support. Your other corridors are unaffected.
 
 ## Rate limited {#rate_limited}
 
